@@ -11,10 +11,8 @@
   :root{
     --bg: #0a0a12;
     --bg-elevated: #131320;
-    --card: #16162480;
     --stroke: #ffffff14;
     --violet: #7c5cff;
-    --violet-dim: #7c5cff33;
     --gold: #ffc44d;
     --mint: #4ade80;
     --text: #f2f2f7;
@@ -42,7 +40,8 @@
     padding-bottom: 84px;
   }
 
-  /* ---------- Matrix rain texture (signature element) ---------- */
+  button { cursor: pointer; }
+
   #rain {
     position: fixed;
     top: 0; left: 0;
@@ -52,7 +51,6 @@
     pointer-events: none;
   }
 
-  /* ---------- Header ---------- */
   header {
     position: relative;
     z-index: 1;
@@ -83,7 +81,7 @@
     box-shadow: 0 0 0 1px #ffffff1a, 0 4px 14px -2px #7c5cff66;
   }
 
-  .header-actions { display:flex; gap:10px; }
+  .header-actions { position: relative; display:flex; gap:10px; }
   .icon-btn {
     width: 30px; height: 30px;
     border-radius: 50%;
@@ -94,7 +92,28 @@
     font-size: 15px;
   }
 
-  /* ---------- Balance chips ---------- */
+  .menu-dropdown {
+    display: none;
+    position: absolute;
+    top: 38px; right: 0;
+    background: var(--bg-elevated);
+    border: 1px solid var(--stroke);
+    border-radius: 12px;
+    padding: 6px;
+    width: 170px;
+    z-index: 20;
+    box-shadow: 0 10px 30px -5px #00000080;
+  }
+  .menu-dropdown.open { display: block; }
+  .menu-dropdown-item {
+    padding: 9px 10px;
+    font-size: 13px;
+    font-weight: 500;
+    border-radius: 8px;
+    color: var(--text-dim);
+  }
+  .menu-dropdown-item:hover { background: #ffffff0a; color: var(--text); }
+
   .balances {
     position: relative;
     z-index: 1;
@@ -112,6 +131,7 @@
     border: 1px solid var(--stroke);
     border-radius: 14px;
     padding: 10px 8px 10px 12px;
+    cursor: pointer;
   }
 
   .chip-left { display:flex; align-items:center; gap:8px; }
@@ -126,9 +146,9 @@
     font-size: 14px;
     font-weight: 700;
     display:flex; align-items:center; justify-content:center;
+    border: none;
   }
 
-  /* ---------- Hero banner ---------- */
   .hero {
     position: relative;
     z-index: 1;
@@ -140,8 +160,7 @@
     flex-direction: column;
     justify-content: center;
     overflow: hidden;
-    background:
-      linear-gradient(120deg, #4b32c9 0%, #7c5cff 45%, #a06bff 100%);
+    background: linear-gradient(120deg, #4b32c9 0%, #7c5cff 45%, #a06bff 100%);
   }
 
   .hero::after {
@@ -167,7 +186,7 @@
     font-size: 22px;
     line-height: 1.15;
     color: #fff;
-    max-width: 75%;
+    max-width: 78%;
   }
 
   .hero-badge {
@@ -187,7 +206,6 @@
 
   .hero-dot { width:6px; height:6px; border-radius:50%; background: var(--mint); }
 
-  /* ---------- Tabs ---------- */
   .tabs {
     position: relative;
     z-index: 1;
@@ -205,6 +223,8 @@
     color: var(--text-faint);
     padding-bottom: 12px;
     position: relative;
+    background: none;
+    border: none;
   }
 
   .tab.active { color: var(--text); }
@@ -217,7 +237,6 @@
     border-radius: 2px;
   }
 
-  /* ---------- Search + filter ---------- */
   .search-row {
     position: relative;
     z-index: 1;
@@ -235,9 +254,18 @@
     border: 1px solid var(--stroke);
     border-radius: 12px;
     padding: 10px 14px;
-    color: var(--text-faint);
-    font-size: 13.5px;
   }
+
+  .search-box input {
+    background: none;
+    border: none;
+    outline: none;
+    color: var(--text);
+    font-size: 13.5px;
+    width: 100%;
+    font-family: var(--font-body);
+  }
+  .search-box input::placeholder { color: var(--text-faint); }
 
   .grid-toggle {
     width: 40px;
@@ -252,22 +280,46 @@
   .filter-row {
     position: relative;
     z-index: 1;
+    margin: 0 16px 18px;
+  }
+
+  .filter-btn {
+    width: 100%;
     display:flex;
     align-items:center;
     justify-content: space-between;
     background: var(--bg-elevated);
     border: 1px solid var(--stroke);
     border-radius: 12px;
-    margin: 0 16px 18px;
     padding: 11px 14px;
     font-size: 13.5px;
     font-weight: 500;
+    color: var(--text);
   }
 
-  .filter-row span.dim { color: var(--text-faint); margin-right: 4px; }
-  .chev { color: var(--text-faint); font-size: 11px; }
+  .filter-btn span.dim { color: var(--text-faint); margin-right: 4px; }
+  .chev { color: var(--text-faint); font-size: 11px; transition: transform .15s; }
+  .filter-btn.open .chev { transform: rotate(180deg); }
 
-  /* ---------- Product grid ---------- */
+  .filter-options {
+    display: none;
+    margin-top: 6px;
+    background: var(--bg-elevated);
+    border: 1px solid var(--stroke);
+    border-radius: 12px;
+    overflow: hidden;
+  }
+  .filter-options.open { display: block; }
+  .filter-option {
+    padding: 11px 14px;
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--text-dim);
+    border-bottom: 1px solid var(--stroke);
+  }
+  .filter-option:last-child { border-bottom: none; }
+  .filter-option.selected { color: var(--violet); font-weight: 700; }
+
   .section-label {
     position: relative;
     z-index: 1;
@@ -287,6 +339,10 @@
     gap: 12px;
     padding: 0 16px;
   }
+  .grid.list-view { grid-template-columns: 1fr; }
+  .grid.list-view .card { flex-direction: row; align-items: center; }
+  .grid.list-view .card-art { width: 90px; height: 90px; flex-shrink: 0; }
+  .grid.list-view .card-body { flex: 1; }
 
   .card {
     background: var(--bg-elevated);
@@ -365,16 +421,30 @@
     font-weight: 700;
     font-family: var(--font-body);
   }
+  .card-buy.bought { background: var(--mint); color: #06210f; }
 
-  /* art gradients per card, referencing "matrix code card" motif */
   .art-1 { background: linear-gradient(150deg, #1f1440, #392273); }
   .art-2 { background: linear-gradient(150deg, #1c3a2e, #245c46); }
   .art-3 { background: linear-gradient(150deg, #3a1f1f, #6b2c2c); }
   .art-4 { background: linear-gradient(150deg, #1f2a40, #274a73); }
   .art-5 { background: linear-gradient(150deg, #3a3316, #6b5a1f); }
   .art-6 { background: linear-gradient(150deg, #2a1f3a, #4a2c6b); }
+  .art-7 { background: linear-gradient(150deg, #142d2f, #1f5257); }
+  .art-8 { background: linear-gradient(150deg, #3a1f33, #6b2c5c); }
 
-  /* ---------- Bottom nav ---------- */
+  .empty-state {
+    position: relative; z-index: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    text-align: center;
+    padding: 70px 30px 20px;
+    color: var(--text-faint);
+  }
+  .empty-icon { font-size: 32px; margin-bottom: 14px; opacity: 0.6; }
+  .empty-title { font-weight: 600; font-size: 14px; color: var(--text-dim); margin-bottom: 4px; }
+  .empty-sub { font-size: 12.5px; }
+
   nav.bottom {
     position: fixed;
     bottom: 0; left: 0; right: 0;
@@ -397,6 +467,9 @@
     font-size: 10.5px;
     font-weight: 600;
     position: relative;
+    background: none;
+    border: none;
+    font-family: var(--font-body);
   }
 
   .nav-item.active { color: var(--violet); }
@@ -420,7 +493,6 @@
     background: linear-gradient(135deg, var(--gold), #c98f1f);
   }
 
-  /* ---------- Balance screen (Stars) ---------- */
   #balance-screen {
     display: none;
     position: relative;
@@ -431,7 +503,6 @@
   .balance-topbar {
     display: flex;
     align-items: center;
-    justify-content: space-between;
     padding: 10px 0 16px;
   }
 
@@ -448,13 +519,14 @@
   }
 
   .balance-card {
-    background: linear-gradient(160deg, #ffcf6b, #f5a623);
     border-radius: 22px;
     padding: 30px 20px 24px;
     text-align: center;
     position: relative;
     overflow: hidden;
   }
+  .balance-card.stars { background: linear-gradient(160deg, #ffcf6b, #f5a623); }
+  .balance-card.ton { background: linear-gradient(160deg, #6fb8ff, #2b7ce8); }
 
   .balance-card::before {
     content: '';
@@ -465,92 +537,43 @@
     background: #ffffff26;
   }
 
-  .balance-star {
-    font-size: 44px;
-    margin-bottom: 8px;
-    filter: drop-shadow(0 4px 10px #00000030);
-  }
+  .balance-star { font-size: 44px; margin-bottom: 8px; filter: drop-shadow(0 4px 10px #00000030); }
+  .balance-label { font-size: 13.5px; font-weight: 600; color: #00000099; margin-bottom: 4px; }
+  .balance-value { font-family: var(--font-display); font-size: 40px; font-weight: 700; color: #191008; margin-bottom: 22px; }
+  .balance-card.ton .balance-label { color: #ffffffcc; }
+  .balance-card.ton .balance-value { color: #fff; }
 
-  .balance-label {
-    font-size: 13.5px;
-    font-weight: 600;
-    color: #5a3d08cc;
-    margin-bottom: 4px;
-  }
+  .balance-actions { display: flex; gap: 10px; position: relative; z-index: 1; }
+  .balance-btn { flex: 1; padding: 13px; border-radius: 30px; border: none; font-size: 14.5px; font-weight: 700; font-family: var(--font-body); }
+  .balance-btn.primary { background: #fff7ea; color: #2e1e04; }
+  .balance-btn.secondary { background: #00000022; color: #2e1e04; border: 1px solid #ffffff40; }
+  .balance-card.ton .balance-btn.primary { background: #eef7ff; color: #12315c; }
+  .balance-card.ton .balance-btn.secondary { background: #ffffff22; color: #fff; border: 1px solid #ffffff40; }
 
-  .balance-value {
-    font-family: var(--font-display);
-    font-size: 40px;
-    font-weight: 700;
-    color: #2e1e04;
-    margin-bottom: 22px;
-  }
+  .history-header { display: flex; align-items: center; justify-content: space-between; margin: 26px 0 4px; }
+  .history-title { font-family: var(--font-display); font-weight: 700; font-size: 18px; }
+  .history-filter { display:flex; align-items:center; gap:6px; background: var(--bg-elevated); border: 1px solid var(--stroke); border-radius: 20px; padding: 7px 13px; font-size: 12.5px; font-weight: 600; color: var(--text-dim); border: 1px solid var(--stroke); }
 
-  .balance-actions {
-    display: flex;
-    gap: 10px;
-    position: relative;
-    z-index: 1;
-  }
-
-  .balance-btn {
-    flex: 1;
-    padding: 13px;
-    border-radius: 30px;
-    border: none;
-    font-size: 14.5px;
-    font-weight: 700;
-    font-family: var(--font-body);
-  }
-
-  .balance-btn.primary {
-    background: #fff7ea;
-    color: #2e1e04;
-  }
-
-  .balance-btn.secondary {
-    background: #00000022;
-    color: #2e1e04;
-    border: 1px solid #ffffff40;
-  }
-
-  .history-header {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    margin: 26px 0 4px;
-  }
-
-  .history-title {
-    font-family: var(--font-display);
-    font-weight: 700;
-    font-size: 18px;
-  }
-
-  .history-filter {
-    display:flex; align-items:center; gap:6px;
-    background: var(--bg-elevated);
+  .toast {
+    position: fixed;
+    bottom: 96px; left: 50%;
+    transform: translateX(-50%) translateY(20px);
+    background: #1c1c2c;
     border: 1px solid var(--stroke);
-    border-radius: 20px;
-    padding: 7px 13px;
-    font-size: 12.5px;
-    font-weight: 600;
-    color: var(--text-dim);
-  }
-
-  .history-empty {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
+    color: var(--text);
+    padding: 12px 18px;
+    border-radius: 14px;
+    font-size: 13px;
+    font-weight: 500;
+    box-shadow: 0 10px 30px -5px #00000090;
+    z-index: 50;
+    opacity: 0;
+    transition: all .25s ease;
+    pointer-events: none;
+    max-width: 85%;
     text-align: center;
-    padding: 70px 20px 20px;
-    color: var(--text-faint);
   }
-
-  .history-empty-icon { font-size: 32px; margin-bottom: 14px; opacity: 0.6; }
-  .history-empty-title { font-weight: 600; font-size: 14px; color: var(--text-dim); margin-bottom: 4px; }
-  .history-empty-sub { font-size: 12.5px; }
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
 </style>
 </head>
 <body>
@@ -565,63 +588,77 @@
     Matrix Market
   </div>
   <div class="header-actions">
-    <div class="icon-btn">⋮</div>
+    <button class="icon-btn" onclick="toggleMenu()">⋮</button>
+    <div class="menu-dropdown" id="menu-dropdown">
+      <div class="menu-dropdown-item" onclick="showToast('Раздел «О магазине» скоро будет доступен')">О магазине</div>
+      <div class="menu-dropdown-item" onclick="showToast('Свяжитесь с продавцом через чат бота')">Поддержка</div>
+    </div>
   </div>
 </header>
 
 <div class="balances">
-  <div class="chip" id="stars-chip" onclick="openBalance()" style="cursor:pointer">
+  <div class="chip" onclick="openBalance('stars')">
     <div class="chip-left">
       <span class="chip-icon">⭐</span>
-      <span class="chip-value">50</span>
+      <span class="chip-value" id="stars-balance">50</span>
     </div>
-    <div class="chip-add">+</div>
+    <button class="chip-add" onclick="event.stopPropagation(); openBalance('stars')">+</button>
   </div>
-  <div class="chip">
+  <div class="chip" onclick="openBalance('ton')">
     <div class="chip-left">
       <span class="chip-icon" style="color:#7c5cff">◈</span>
       <span class="chip-value">0.00 TON</span>
     </div>
-    <div class="chip-add">+</div>
+    <button class="chip-add" onclick="event.stopPropagation(); openBalance('ton')">+</button>
   </div>
 </div>
 
 <div class="hero">
-  <div class="hero-eyebrow">// 6 КАТЕГОРИЙ · КОМИССИЯ 0%</div>
-  <div class="hero-title">Цифровые аккаунты без переплат</div>
-  <div class="hero-badge"><span class="hero-dot"></span>Выдача сразу после оплаты</div>
+  <div class="hero-eyebrow">// АВТОРСКАЯ КОЛЛЕКЦИЯ · КОМИССИЯ 0%</div>
+  <div class="hero-title">Цифровые подарки Matrix Market</div>
+  <div class="hero-badge"><span class="hero-dot"></span>Мгновенная выдача после оплаты</div>
 </div>
 
 <div class="tabs">
-  <div class="tab active">Все товары</div>
-  <div class="tab">Мои покупки</div>
+  <button class="tab active" id="tab-catalog" onclick="switchTab('catalog')">Все товары</button>
+  <button class="tab" id="tab-purchases" onclick="switchTab('purchases')">Мои покупки</button>
 </div>
 
 <div class="search-row">
-  <div class="search-box">🔍 Быстрый поиск</div>
-  <div class="grid-toggle">▤</div>
+  <div class="search-box">
+    🔍 <input type="text" id="search-input" placeholder="Быстрый поиск" oninput="renderGrid()">
+  </div>
+  <button class="grid-toggle" id="grid-toggle-btn" onclick="toggleGridView()">▤</button>
 </div>
 
 <div class="filter-row">
-  <div><span class="dim">Категория:</span>Все</div>
-  <div class="chev">▾</div>
+  <button class="filter-btn" id="filter-btn" onclick="toggleFilter()">
+    <div><span class="dim">Коллекция:</span><span id="filter-current">Все</span></div>
+    <span class="chev">▾</span>
+  </button>
+  <div class="filter-options" id="filter-options"></div>
 </div>
 
-<div class="section-label">В наличии сейчас</div>
+<div class="section-label" id="section-label">В наличии сейчас</div>
 
 <div class="grid" id="grid"></div>
+<div class="empty-state" id="purchases-empty" style="display:none">
+  <div class="empty-icon">🎁</div>
+  <div class="empty-title">Пока нет покупок</div>
+  <div class="empty-sub">Купленные подарки появятся здесь</div>
+</div>
 
 <nav class="bottom">
-  <div class="nav-item active">
+  <div class="nav-item active" id="nav-market" onclick="switchTab('catalog')">
     <span class="nav-icon">🛍️</span>
     Маркет
   </div>
-  <div class="nav-item" style="position:relative">
+  <div class="nav-item" id="nav-purchases" style="position:relative" onclick="switchTab('purchases')">
     <span class="nav-icon">🎁</span>
     Покупки
-    <span class="nav-badge">1</span>
+    <span class="nav-badge" id="purchases-badge" style="display:none">0</span>
   </div>
-  <div class="nav-item">
+  <div class="nav-item" onclick="showToast('Профиль скоро будет доступен')">
     <div class="nav-avatar"></div>
   </div>
 </nav>
@@ -633,40 +670,29 @@
     <button class="back-btn" onclick="closeBalance()">‹ Назад</button>
   </div>
 
-  <div class="balance-card">
+  <div class="balance-card stars" id="balance-card-stars">
     <div class="balance-star">⭐</div>
     <div class="balance-label">Баланс Stars</div>
-    <div class="balance-value">50 Stars</div>
+    <div class="balance-value" id="balance-value-stars">50 Stars</div>
     <div class="balance-actions">
-      <button class="balance-btn primary">Пополнить +</button>
-      <button class="balance-btn secondary">Вывести ↑</button>
+      <button class="balance-btn primary" onclick="showToast('Пополнение Stars выполняется через оф. функцию Telegram')">Пополнить +</button>
+      <button class="balance-btn secondary" onclick="showToast('Вывод Stars выполняется через оф. функцию Telegram')">Вывести ↑</button>
     </div>
   </div>
 
   <div class="history-header">
     <div class="history-title">История</div>
-    <div class="history-filter">Фильтр ☰</div>
+    <button class="history-filter">Фильтр ☰</button>
   </div>
 
-  <div class="history-empty">
-    <div class="history-empty-icon">🕘</div>
-    <div class="history-empty-title">История транзакций</div>
-    <div class="history-empty-sub">Здесь появятся ваши покупки и пополнения</div>
+  <div class="empty-state" style="padding-top:40px">
+    <div class="empty-icon">🕘</div>
+    <div class="empty-title">История транзакций</div>
+    <div class="empty-sub">Здесь появятся ваши покупки и пополнения</div>
   </div>
 </div>
 
-<script>
-  function openBalance() {
-    document.getElementById('main-screen').style.display = 'none';
-    document.getElementById('balance-screen').style.display = 'block';
-    if (tg) tg.BackButton?.show();
-  }
-  function closeBalance() {
-    document.getElementById('balance-screen').style.display = 'none';
-    document.getElementById('main-screen').style.display = 'block';
-    if (tg) tg.BackButton?.hide();
-  }
-</script>
+<div class="toast" id="toast"></div>
 
 <script>
   const tg = window.Telegram?.WebApp;
@@ -676,50 +702,181 @@
     tg.BackButton?.onClick(closeBalance);
   }
 
-  // ---- Demo catalog. Replace with real data from your bot's /products API later. ----
+  // ---- Original gift-style catalog (own designs, not copies of any brand) ----
   const products = [
-    { name: "Netflix Premium", desc: "1 месяц · 1 профиль", price: "299 ⭐", art: "art-1", icon: "🎬", stock: "high" },
-    { name: "Spotify Plus",    desc: "3 месяца",            price: "199 ⭐", art: "art-2", icon: "🎧", stock: "high" },
-    { name: "ChatGPT Plus",    desc: "1 месяц · доступ",     price: "890 ⭐", art: "art-3", icon: "🤖", stock: "low"  },
-    { name: "YouTube Premium", desc: "1 месяц · без рекламы", price: "249 ⭐", art: "art-4", icon: "▶️", stock: "high" },
-    { name: "Discord Nitro",   desc: "1 месяц · буст",       price: "349 ⭐", art: "art-5", icon: "🎮", stock: "low"  },
-    { name: "VPN Pro",         desc: "30 дней · без лимита",  price: "179 ⭐", art: "art-6", icon: "🛡️", stock: "high" },
+    { name: "Плюшевый краб",     desc: "Лимитированная серия · 120 шт.", price: 45,  collection: "Мягкая коллекция", art: "art-1", icon: "🦀", stock: "high" },
+    { name: "Хрустальная звезда", desc: "Ручная огранка",                 price: 120, collection: "Кристальная коллекция", art: "art-2", icon: "🔷", stock: "high" },
+    { name: "Золотой кубок",     desc: "Юбилейный выпуск",                price: 350, collection: "Кристальная коллекция", art: "art-5", icon: "🏆", stock: "low"  },
+    { name: "Космический шар",   desc: "Светится в темноте",              price: 89,  collection: "Космо-серия", art: "art-4", icon: "🔮", stock: "high" },
+    { name: "Огненный дракон",   desc: "Анимированный подарок",           price: 275, collection: "Мифическая серия", art: "art-3", icon: "🐉", stock: "low"  },
+    { name: "Лунный фонарь",     desc: "Ночная коллекция",                price: 60,  collection: "Космо-серия", art: "art-7", icon: "🏮", stock: "high" },
+    { name: "Ледяное перо",      desc: "Зимний дроп",                     price: 95,  collection: "Мягкая коллекция", art: "art-6", icon: "❄️", stock: "high" },
+    { name: "Пиксельный меч",    desc: "Ретро-серия · редкий",            price: 210, collection: "Мифическая серия", art: "art-8", icon: "🗡️", stock: "low"  },
   ];
+  const collections = ["Все", ...Array.from(new Set(products.map(p => p.collection)))];
+  const bought = new Set();
 
-  const grid = document.getElementById('grid');
-  grid.innerHTML = products.map(p => `
-    <div class="card">
-      <div class="card-art ${p.art}">
-        <span class="card-stock"><span class="stock-dot ${p.stock === 'low' ? 'low' : ''}"></span>${p.stock === 'low' ? 'Мало' : 'В наличии'}</span>
-        ${p.icon}
-      </div>
-      <div class="card-body">
-        <div class="card-name">${p.name}</div>
-        <div class="card-desc">${p.desc}</div>
-        <div class="card-footer">
-          <div class="card-price">${p.price}</div>
-          <button class="card-buy" onclick="buy('${p.name}')">Купить</button>
+  let state = { tab: "catalog", view: "grid", collection: "Все" };
+
+  function renderFilterOptions() {
+    const el = document.getElementById('filter-options');
+    el.innerHTML = collections.map(c => `
+      <div class="filter-option ${c === state.collection ? 'selected' : ''}" onclick="selectCollection('${c}')">${c}</div>
+    `).join('');
+  }
+
+  function toggleFilter() {
+    document.getElementById('filter-btn').classList.toggle('open');
+    document.getElementById('filter-options').classList.toggle('open');
+  }
+
+  function selectCollection(c) {
+    state.collection = c;
+    document.getElementById('filter-current').textContent = c;
+    toggleFilter();
+    renderFilterOptions();
+    renderGrid();
+  }
+
+  function toggleGridView() {
+    state.view = state.view === 'grid' ? 'list' : 'grid';
+    document.getElementById('grid-toggle-btn').textContent = state.view === 'grid' ? '▤' : '☰';
+    document.getElementById('grid').classList.toggle('list-view', state.view === 'list');
+  }
+
+  function switchTab(tab) {
+    state.tab = tab;
+    document.getElementById('tab-catalog').classList.toggle('active', tab === 'catalog');
+    document.getElementById('tab-purchases').classList.toggle('active', tab === 'purchases');
+    document.getElementById('nav-market').classList.toggle('active', tab === 'catalog');
+    document.getElementById('nav-purchases').classList.toggle('active', tab === 'purchases');
+    renderGrid();
+  }
+
+  function renderGrid() {
+    const grid = document.getElementById('grid');
+    const emptyPurchases = document.getElementById('purchases-empty');
+    const sectionLabel = document.getElementById('section-label');
+    const query = (document.getElementById('search-input').value || '').toLowerCase();
+
+    if (state.tab === 'purchases') {
+      const items = products.filter(p => bought.has(p.name));
+      sectionLabel.textContent = 'Куплено';
+      if (items.length === 0) {
+        grid.style.display = 'none';
+        emptyPurchases.style.display = 'flex';
+      } else {
+        grid.style.display = 'grid';
+        emptyPurchases.style.display = 'none';
+        grid.innerHTML = items.map(cardHtml).join('');
+      }
+      return;
+    }
+
+    sectionLabel.textContent = 'В наличии сейчас';
+    emptyPurchases.style.display = 'none';
+    grid.style.display = 'grid';
+
+    const filtered = products.filter(p => {
+      const matchesCollection = state.collection === 'Все' || p.collection === state.collection;
+      const matchesQuery = p.name.toLowerCase().includes(query);
+      return matchesCollection && matchesQuery;
+    });
+
+    grid.innerHTML = filtered.length
+      ? filtered.map(cardHtml).join('')
+      : `<div style="grid-column:1/-1"><div class="empty-state" style="padding-top:30px">
+           <div class="empty-icon">🔍</div>
+           <div class="empty-title">Ничего не найдено</div>
+           <div class="empty-sub">Попробуйте другой запрос или коллекцию</div>
+         </div></div>`;
+  }
+
+  function cardHtml(p) {
+    const isBought = bought.has(p.name);
+    return `
+      <div class="card">
+        <div class="card-art ${p.art}">
+          <span class="card-stock"><span class="stock-dot ${p.stock === 'low' ? 'low' : ''}"></span>${p.stock === 'low' ? 'Мало' : 'В наличии'}</span>
+          ${p.icon}
+        </div>
+        <div class="card-body">
+          <div class="card-name">${p.name}</div>
+          <div class="card-desc">${p.desc}</div>
+          <div class="card-footer">
+            <div class="card-price">⭐ ${p.price}</div>
+            <button class="card-buy ${isBought ? 'bought' : ''}" onclick="buy('${p.name}', ${p.price})">${isBought ? 'Куплено' : 'Купить'}</button>
+          </div>
         </div>
       </div>
-    </div>
-  `).join('');
+    `;
+  }
 
-  function buy(name) {
-    // Sends a message back into the chat with the bot, e.g. "/start <code>"
+  function buy(name, price) {
+    bought.add(name);
+    updatePurchasesBadge();
+    renderGrid();
     if (tg) {
-      tg.sendData(JSON.stringify({ action: "buy", product: name }));
+      tg.sendData(JSON.stringify({ action: "buy", product: name, price: price }));
+      showToast(`Заявка на «${name}» отправлена в чат с ботом`);
     } else {
-      alert('Открой это через кнопку в боте, чтобы покупка сработала: ' + name);
+      showToast(`Открой это через кнопку в боте, чтобы заявка ушла: ${name}`);
     }
   }
 
-  // ---- Subtle matrix rain texture behind the header (signature element) ----
+  function updatePurchasesBadge() {
+    const badge = document.getElementById('purchases-badge');
+    badge.textContent = bought.size;
+    badge.style.display = bought.size > 0 ? 'inline-block' : 'none';
+  }
+
+  function toggleMenu() {
+    document.getElementById('menu-dropdown').classList.toggle('open');
+  }
+  document.addEventListener('click', (e) => {
+    const menu = document.getElementById('menu-dropdown');
+    if (!e.target.closest('.header-actions')) menu.classList.remove('open');
+  });
+
+  function openBalance(kind) {
+    document.getElementById('main-screen').style.display = 'none';
+    document.getElementById('balance-screen').style.display = 'block';
+    const starsCard = document.getElementById('balance-card-stars');
+    if (kind === 'ton') {
+      starsCard.className = 'balance-card ton';
+      starsCard.querySelector('.balance-star').textContent = '◈';
+      starsCard.querySelector('.balance-label').textContent = 'Баланс TON';
+      starsCard.querySelector('#balance-value-stars').textContent = '0.00 TON';
+    } else {
+      starsCard.className = 'balance-card stars';
+      starsCard.querySelector('.balance-star').textContent = '⭐';
+      starsCard.querySelector('.balance-label').textContent = 'Баланс Stars';
+      starsCard.querySelector('#balance-value-stars').textContent = '50 Stars';
+    }
+    if (tg) tg.BackButton?.show();
+  }
+  function closeBalance() {
+    document.getElementById('balance-screen').style.display = 'none';
+    document.getElementById('main-screen').style.display = 'block';
+    if (tg) tg.BackButton?.hide();
+  }
+
+  let toastTimer;
+  function showToast(msg) {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => t.classList.remove('show'), 2400);
+  }
+
+  renderFilterOptions();
+  renderGrid();
+
+  // ---- Matrix rain texture ----
   const canvas = document.getElementById('rain');
   const ctx = canvas.getContext('2d');
-  function resize() {
-    canvas.width = window.innerWidth;
-    canvas.height = 220;
-  }
+  function resize() { canvas.width = window.innerWidth; canvas.height = 220; }
   resize();
   window.addEventListener('resize', resize);
 
