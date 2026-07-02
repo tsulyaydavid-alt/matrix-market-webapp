@@ -419,11 +419,145 @@
     border-radius: 50%;
     background: linear-gradient(135deg, var(--gold), #c98f1f);
   }
+
+  /* ---------- Balance screen (Stars) ---------- */
+  #balance-screen {
+    display: none;
+    position: relative;
+    z-index: 1;
+    padding: 4px 16px 24px;
+  }
+
+  .balance-topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 10px 0 16px;
+  }
+
+  .back-btn {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    color: var(--text);
+    font-size: 15px;
+    font-weight: 600;
+    background: none;
+    border: none;
+    font-family: var(--font-body);
+  }
+
+  .balance-card {
+    background: linear-gradient(160deg, #ffcf6b, #f5a623);
+    border-radius: 22px;
+    padding: 30px 20px 24px;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .balance-card::before {
+    content: '';
+    position: absolute;
+    top: -40px; right: -40px;
+    width: 150px; height: 150px;
+    border-radius: 50%;
+    background: #ffffff26;
+  }
+
+  .balance-star {
+    font-size: 44px;
+    margin-bottom: 8px;
+    filter: drop-shadow(0 4px 10px #00000030);
+  }
+
+  .balance-label {
+    font-size: 13.5px;
+    font-weight: 600;
+    color: #5a3d08cc;
+    margin-bottom: 4px;
+  }
+
+  .balance-value {
+    font-family: var(--font-display);
+    font-size: 40px;
+    font-weight: 700;
+    color: #2e1e04;
+    margin-bottom: 22px;
+  }
+
+  .balance-actions {
+    display: flex;
+    gap: 10px;
+    position: relative;
+    z-index: 1;
+  }
+
+  .balance-btn {
+    flex: 1;
+    padding: 13px;
+    border-radius: 30px;
+    border: none;
+    font-size: 14.5px;
+    font-weight: 700;
+    font-family: var(--font-body);
+  }
+
+  .balance-btn.primary {
+    background: #fff7ea;
+    color: #2e1e04;
+  }
+
+  .balance-btn.secondary {
+    background: #00000022;
+    color: #2e1e04;
+    border: 1px solid #ffffff40;
+  }
+
+  .history-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin: 26px 0 4px;
+  }
+
+  .history-title {
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: 18px;
+  }
+
+  .history-filter {
+    display:flex; align-items:center; gap:6px;
+    background: var(--bg-elevated);
+    border: 1px solid var(--stroke);
+    border-radius: 20px;
+    padding: 7px 13px;
+    font-size: 12.5px;
+    font-weight: 600;
+    color: var(--text-dim);
+  }
+
+  .history-empty {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+    padding: 70px 20px 20px;
+    color: var(--text-faint);
+  }
+
+  .history-empty-icon { font-size: 32px; margin-bottom: 14px; opacity: 0.6; }
+  .history-empty-title { font-weight: 600; font-size: 14px; color: var(--text-dim); margin-bottom: 4px; }
+  .history-empty-sub { font-size: 12.5px; }
 </style>
 </head>
 <body>
 
 <canvas id="rain"></canvas>
+
+<div id="main-screen">
 
 <header>
   <div class="brand">
@@ -436,7 +570,7 @@
 </header>
 
 <div class="balances">
-  <div class="chip">
+  <div class="chip" id="stars-chip" onclick="openBalance()" style="cursor:pointer">
     <div class="chip-left">
       <span class="chip-icon">⭐</span>
       <span class="chip-value">50</span>
@@ -488,17 +622,59 @@
     <span class="nav-badge">1</span>
   </div>
   <div class="nav-item">
-    <span class="nav-icon">📦</span>
-    Кейсы
-  </div>
-  <div class="nav-item">
     <div class="nav-avatar"></div>
   </div>
 </nav>
 
+</div><!-- /main-screen -->
+
+<div id="balance-screen">
+  <div class="balance-topbar">
+    <button class="back-btn" onclick="closeBalance()">‹ Назад</button>
+  </div>
+
+  <div class="balance-card">
+    <div class="balance-star">⭐</div>
+    <div class="balance-label">Баланс Stars</div>
+    <div class="balance-value">50 Stars</div>
+    <div class="balance-actions">
+      <button class="balance-btn primary">Пополнить +</button>
+      <button class="balance-btn secondary">Вывести ↑</button>
+    </div>
+  </div>
+
+  <div class="history-header">
+    <div class="history-title">История</div>
+    <div class="history-filter">Фильтр ☰</div>
+  </div>
+
+  <div class="history-empty">
+    <div class="history-empty-icon">🕘</div>
+    <div class="history-empty-title">История транзакций</div>
+    <div class="history-empty-sub">Здесь появятся ваши покупки и пополнения</div>
+  </div>
+</div>
+
+<script>
+  function openBalance() {
+    document.getElementById('main-screen').style.display = 'none';
+    document.getElementById('balance-screen').style.display = 'block';
+    if (tg) tg.BackButton?.show();
+  }
+  function closeBalance() {
+    document.getElementById('balance-screen').style.display = 'none';
+    document.getElementById('main-screen').style.display = 'block';
+    if (tg) tg.BackButton?.hide();
+  }
+</script>
+
 <script>
   const tg = window.Telegram?.WebApp;
-  if (tg) { tg.ready(); tg.expand(); }
+  if (tg) {
+    tg.ready();
+    tg.expand();
+    tg.BackButton?.onClick(closeBalance);
+  }
 
   // ---- Demo catalog. Replace with real data from your bot's /products API later. ----
   const products = [
