@@ -1,0 +1,575 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Matrix Market</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg: #0a0a12;
+    --bg-elevated: #131320;
+    --card: #16162480;
+    --stroke: #ffffff14;
+    --violet: #7c5cff;
+    --violet-dim: #7c5cff33;
+    --gold: #ffc44d;
+    --mint: #4ade80;
+    --text: #f2f2f7;
+    --text-dim: #9a9ab3;
+    --text-faint: #64647d;
+    --font-display: 'Space Grotesk', sans-serif;
+    --font-body: 'Inter', sans-serif;
+    --font-mono: 'JetBrains Mono', monospace;
+  }
+
+  * { margin:0; padding:0; box-sizing:border-box; -webkit-tap-highlight-color: transparent; }
+
+  html, body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: var(--font-body);
+    height: 100%;
+    overflow-x: hidden;
+  }
+
+  body {
+    background-image:
+      radial-gradient(ellipse 500px 300px at 20% -5%, #7c5cff22, transparent),
+      radial-gradient(ellipse 400px 250px at 90% 10%, #ffc44d14, transparent);
+    padding-bottom: 84px;
+  }
+
+  /* ---------- Matrix rain texture (signature element) ---------- */
+  #rain {
+    position: fixed;
+    top: 0; left: 0;
+    width: 100%; height: 220px;
+    z-index: 0;
+    opacity: 0.16;
+    pointer-events: none;
+  }
+
+  /* ---------- Header ---------- */
+  header {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 18px 16px 10px;
+  }
+
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: 18px;
+    letter-spacing: -0.01em;
+  }
+
+  .brand-mark {
+    width: 26px; height: 26px;
+    border-radius: 7px;
+    background: linear-gradient(135deg, var(--violet), #4b32c9);
+    display:flex; align-items:center; justify-content:center;
+    font-family: var(--font-mono);
+    font-size: 12px;
+    font-weight: 700;
+    box-shadow: 0 0 0 1px #ffffff1a, 0 4px 14px -2px #7c5cff66;
+  }
+
+  .header-actions { display:flex; gap:10px; }
+  .icon-btn {
+    width: 30px; height: 30px;
+    border-radius: 50%;
+    background: var(--bg-elevated);
+    border: 1px solid var(--stroke);
+    display:flex; align-items:center; justify-content:center;
+    color: var(--text-dim);
+    font-size: 15px;
+  }
+
+  /* ---------- Balance chips ---------- */
+  .balances {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    gap: 10px;
+    padding: 4px 16px 16px;
+  }
+
+  .chip {
+    flex: 1;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    background: var(--bg-elevated);
+    border: 1px solid var(--stroke);
+    border-radius: 14px;
+    padding: 10px 8px 10px 12px;
+  }
+
+  .chip-left { display:flex; align-items:center; gap:8px; }
+  .chip-icon { font-size: 15px; }
+  .chip-value { font-family: var(--font-mono); font-size: 13px; font-weight: 600; }
+
+  .chip-add {
+    width: 22px; height: 22px;
+    border-radius: 50%;
+    background: var(--text);
+    color: var(--bg);
+    font-size: 14px;
+    font-weight: 700;
+    display:flex; align-items:center; justify-content:center;
+  }
+
+  /* ---------- Hero banner ---------- */
+  .hero {
+    position: relative;
+    z-index: 1;
+    margin: 0 16px 18px;
+    border-radius: 20px;
+    padding: 20px;
+    min-height: 118px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    overflow: hidden;
+    background:
+      linear-gradient(120deg, #4b32c9 0%, #7c5cff 45%, #a06bff 100%);
+  }
+
+  .hero::after {
+    content: '';
+    position: absolute;
+    right: -30px; top: -30px;
+    width: 160px; height: 160px;
+    border-radius: 50%;
+    background: radial-gradient(circle, #ffffff33, transparent 70%);
+  }
+
+  .hero-eyebrow {
+    font-family: var(--font-mono);
+    font-size: 11px;
+    letter-spacing: 0.04em;
+    color: #ffffffcc;
+    margin-bottom: 6px;
+  }
+
+  .hero-title {
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: 22px;
+    line-height: 1.15;
+    color: #fff;
+    max-width: 75%;
+  }
+
+  .hero-badge {
+    margin-top: 10px;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    background: #00000030;
+    border: 1px solid #ffffff33;
+    border-radius: 20px;
+    padding: 5px 12px;
+    font-size: 11.5px;
+    font-weight: 600;
+    color: #fff;
+    width: fit-content;
+  }
+
+  .hero-dot { width:6px; height:6px; border-radius:50%; background: var(--mint); }
+
+  /* ---------- Tabs ---------- */
+  .tabs {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    gap: 22px;
+    padding: 4px 16px 14px;
+    border-bottom: 1px solid var(--stroke);
+    margin: 0 16px 16px;
+  }
+
+  .tab {
+    font-family: var(--font-display);
+    font-size: 15px;
+    font-weight: 600;
+    color: var(--text-faint);
+    padding-bottom: 12px;
+    position: relative;
+  }
+
+  .tab.active { color: var(--text); }
+  .tab.active::after {
+    content:'';
+    position:absolute;
+    bottom: -1px; left:0; right:0;
+    height: 2px;
+    background: var(--violet);
+    border-radius: 2px;
+  }
+
+  /* ---------- Search + filter ---------- */
+  .search-row {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    gap: 8px;
+    padding: 0 16px 12px;
+  }
+
+  .search-box {
+    flex: 1;
+    display:flex;
+    align-items:center;
+    gap: 8px;
+    background: var(--bg-elevated);
+    border: 1px solid var(--stroke);
+    border-radius: 12px;
+    padding: 10px 14px;
+    color: var(--text-faint);
+    font-size: 13.5px;
+  }
+
+  .grid-toggle {
+    width: 40px;
+    background: var(--bg-elevated);
+    border: 1px solid var(--stroke);
+    border-radius: 12px;
+    display:flex; align-items:center; justify-content:center;
+    color: var(--text-dim);
+    font-size: 14px;
+  }
+
+  .filter-row {
+    position: relative;
+    z-index: 1;
+    display:flex;
+    align-items:center;
+    justify-content: space-between;
+    background: var(--bg-elevated);
+    border: 1px solid var(--stroke);
+    border-radius: 12px;
+    margin: 0 16px 18px;
+    padding: 11px 14px;
+    font-size: 13.5px;
+    font-weight: 500;
+  }
+
+  .filter-row span.dim { color: var(--text-faint); margin-right: 4px; }
+  .chev { color: var(--text-faint); font-size: 11px; }
+
+  /* ---------- Product grid ---------- */
+  .section-label {
+    position: relative;
+    z-index: 1;
+    padding: 0 16px 10px;
+    font-family: var(--font-mono);
+    font-size: 11px;
+    letter-spacing: 0.05em;
+    color: var(--text-faint);
+    text-transform: uppercase;
+  }
+
+  .grid {
+    position: relative;
+    z-index: 1;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 12px;
+    padding: 0 16px;
+  }
+
+  .card {
+    background: var(--bg-elevated);
+    border: 1px solid var(--stroke);
+    border-radius: 16px;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+  }
+
+  .card-art {
+    height: 108px;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    font-size: 34px;
+    position: relative;
+  }
+
+  .card-stock {
+    position: absolute;
+    top: 8px; left: 8px;
+    display:flex; align-items:center; gap:4px;
+    background: #00000055;
+    border: 1px solid #ffffff22;
+    border-radius: 20px;
+    padding: 3px 8px;
+    font-size: 10px;
+    font-weight: 600;
+    color: #fff;
+  }
+
+  .stock-dot { width:5px; height:5px; border-radius:50%; background: var(--mint); }
+  .stock-dot.low { background: var(--gold); }
+
+  .card-body { padding: 10px 11px 12px; }
+
+  .card-name {
+    font-family: var(--font-display);
+    font-weight: 600;
+    font-size: 13.5px;
+    line-height: 1.25;
+    margin-bottom: 2px;
+  }
+
+  .card-desc {
+    font-size: 11px;
+    color: var(--text-faint);
+    margin-bottom: 10px;
+    line-height: 1.3;
+    min-height: 14px;
+  }
+
+  .card-footer {
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+  }
+
+  .card-price {
+    font-family: var(--font-mono);
+    font-size: 13px;
+    font-weight: 600;
+    display:flex;
+    align-items:center;
+    gap: 4px;
+  }
+
+  .card-buy {
+    background: var(--text);
+    color: var(--bg);
+    border: none;
+    border-radius: 9px;
+    padding: 6px 12px;
+    font-size: 11.5px;
+    font-weight: 700;
+    font-family: var(--font-body);
+  }
+
+  /* art gradients per card, referencing "matrix code card" motif */
+  .art-1 { background: linear-gradient(150deg, #1f1440, #392273); }
+  .art-2 { background: linear-gradient(150deg, #1c3a2e, #245c46); }
+  .art-3 { background: linear-gradient(150deg, #3a1f1f, #6b2c2c); }
+  .art-4 { background: linear-gradient(150deg, #1f2a40, #274a73); }
+  .art-5 { background: linear-gradient(150deg, #3a3316, #6b5a1f); }
+  .art-6 { background: linear-gradient(150deg, #2a1f3a, #4a2c6b); }
+
+  /* ---------- Bottom nav ---------- */
+  nav.bottom {
+    position: fixed;
+    bottom: 0; left: 0; right: 0;
+    z-index: 5;
+    background: #0e0e18ee;
+    backdrop-filter: blur(14px);
+    border-top: 1px solid var(--stroke);
+    display: flex;
+    align-items: center;
+    justify-content: space-around;
+    padding: 10px 8px calc(10px + env(safe-area-inset-bottom));
+  }
+
+  .nav-item {
+    display:flex;
+    flex-direction: column;
+    align-items:center;
+    gap: 3px;
+    color: var(--text-faint);
+    font-size: 10.5px;
+    font-weight: 600;
+    position: relative;
+  }
+
+  .nav-item.active { color: var(--violet); }
+  .nav-icon { font-size: 18px; }
+
+  .nav-badge {
+    position: absolute;
+    top: -4px; right: -10px;
+    background: var(--violet);
+    color: #fff;
+    font-size: 9px;
+    font-weight: 700;
+    border-radius: 20px;
+    padding: 1px 5px;
+    font-family: var(--font-mono);
+  }
+
+  .nav-avatar {
+    width: 22px; height: 22px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, var(--gold), #c98f1f);
+  }
+</style>
+</head>
+<body>
+
+<canvas id="rain"></canvas>
+
+<header>
+  <div class="brand">
+    <div class="brand-mark">M</div>
+    Matrix Market
+  </div>
+  <div class="header-actions">
+    <div class="icon-btn">⋮</div>
+  </div>
+</header>
+
+<div class="balances">
+  <div class="chip">
+    <div class="chip-left">
+      <span class="chip-icon">⭐</span>
+      <span class="chip-value">50</span>
+    </div>
+    <div class="chip-add">+</div>
+  </div>
+  <div class="chip">
+    <div class="chip-left">
+      <span class="chip-icon" style="color:#7c5cff">◈</span>
+      <span class="chip-value">0.00 TON</span>
+    </div>
+    <div class="chip-add">+</div>
+  </div>
+</div>
+
+<div class="hero">
+  <div class="hero-eyebrow">// 6 КАТЕГОРИЙ · КОМИССИЯ 0%</div>
+  <div class="hero-title">Цифровые аккаунты без переплат</div>
+  <div class="hero-badge"><span class="hero-dot"></span>Выдача сразу после оплаты</div>
+</div>
+
+<div class="tabs">
+  <div class="tab active">Все товары</div>
+  <div class="tab">Мои покупки</div>
+</div>
+
+<div class="search-row">
+  <div class="search-box">🔍 Быстрый поиск</div>
+  <div class="grid-toggle">▤</div>
+</div>
+
+<div class="filter-row">
+  <div><span class="dim">Категория:</span>Все</div>
+  <div class="chev">▾</div>
+</div>
+
+<div class="section-label">В наличии сейчас</div>
+
+<div class="grid" id="grid"></div>
+
+<nav class="bottom">
+  <div class="nav-item active">
+    <span class="nav-icon">🛍️</span>
+    Маркет
+  </div>
+  <div class="nav-item" style="position:relative">
+    <span class="nav-icon">🎁</span>
+    Покупки
+    <span class="nav-badge">1</span>
+  </div>
+  <div class="nav-item">
+    <span class="nav-icon">📦</span>
+    Кейсы
+  </div>
+  <div class="nav-item">
+    <div class="nav-avatar"></div>
+  </div>
+</nav>
+
+<script>
+  const tg = window.Telegram?.WebApp;
+  if (tg) { tg.ready(); tg.expand(); }
+
+  // ---- Demo catalog. Replace with real data from your bot's /products API later. ----
+  const products = [
+    { name: "Netflix Premium", desc: "1 месяц · 1 профиль", price: "299 ⭐", art: "art-1", icon: "🎬", stock: "high" },
+    { name: "Spotify Plus",    desc: "3 месяца",            price: "199 ⭐", art: "art-2", icon: "🎧", stock: "high" },
+    { name: "ChatGPT Plus",    desc: "1 месяц · доступ",     price: "890 ⭐", art: "art-3", icon: "🤖", stock: "low"  },
+    { name: "YouTube Premium", desc: "1 месяц · без рекламы", price: "249 ⭐", art: "art-4", icon: "▶️", stock: "high" },
+    { name: "Discord Nitro",   desc: "1 месяц · буст",       price: "349 ⭐", art: "art-5", icon: "🎮", stock: "low"  },
+    { name: "VPN Pro",         desc: "30 дней · без лимита",  price: "179 ⭐", art: "art-6", icon: "🛡️", stock: "high" },
+  ];
+
+  const grid = document.getElementById('grid');
+  grid.innerHTML = products.map(p => `
+    <div class="card">
+      <div class="card-art ${p.art}">
+        <span class="card-stock"><span class="stock-dot ${p.stock === 'low' ? 'low' : ''}"></span>${p.stock === 'low' ? 'Мало' : 'В наличии'}</span>
+        ${p.icon}
+      </div>
+      <div class="card-body">
+        <div class="card-name">${p.name}</div>
+        <div class="card-desc">${p.desc}</div>
+        <div class="card-footer">
+          <div class="card-price">${p.price}</div>
+          <button class="card-buy" onclick="buy('${p.name}')">Купить</button>
+        </div>
+      </div>
+    </div>
+  `).join('');
+
+  function buy(name) {
+    // Sends a message back into the chat with the bot, e.g. "/start <code>"
+    if (tg) {
+      tg.sendData(JSON.stringify({ action: "buy", product: name }));
+    } else {
+      alert('Открой это через кнопку в боте, чтобы покупка сработала: ' + name);
+    }
+  }
+
+  // ---- Subtle matrix rain texture behind the header (signature element) ----
+  const canvas = document.getElementById('rain');
+  const ctx = canvas.getContext('2d');
+  function resize() {
+    canvas.width = window.innerWidth;
+    canvas.height = 220;
+  }
+  resize();
+  window.addEventListener('resize', resize);
+
+  const chars = "01アイウエオカキクケコMATRIX";
+  const fontSize = 13;
+  let columns, drops;
+  function setupDrops() {
+    columns = Math.floor(canvas.width / fontSize);
+    drops = Array(columns).fill(0).map(() => Math.random() * -20);
+  }
+  setupDrops();
+
+  function drawRain() {
+    ctx.fillStyle = "rgba(10,10,18,0.15)";
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    ctx.fillStyle = "#7c5cff";
+    ctx.font = fontSize + "px monospace";
+    for (let i = 0; i < drops.length; i++) {
+      const text = chars[Math.floor(Math.random() * chars.length)];
+      ctx.fillText(text, i * fontSize, drops[i] * fontSize);
+      if (drops[i] * fontSize > canvas.height && Math.random() > 0.975) drops[i] = 0;
+      drops[i]++;
+    }
+  }
+  setInterval(drawRain, 60);
+</script>
+
+</body>
+</html>
